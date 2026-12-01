@@ -1,0 +1,14 @@
+{
+  "name": "quiz-wiedzy",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "parcel index.html",
+    "build": "parcel build index.html",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "parcel": "^2.12.0",
+    "typescript": "^5.4.0"
+  }
+}
