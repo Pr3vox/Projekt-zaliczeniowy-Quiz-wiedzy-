@@ -1,0 +1,16 @@
+body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#222;background:#fafafa}
+header{border-bottom:2px solid #ddd;margin-bottom:1rem}
+h1{margin-bottom:.2rem}
+main{background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:1rem 1.2rem}
+.panel{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;background:#eef2f7;padding:.6rem 1rem;border-radius:8px;font-size:.9rem}
+.opcja{display:block;border:1px solid #ccc;border-radius:8px;padding:.7rem;margin:.5rem 0;cursor:pointer}
+.opcja:hover{background:#f5f8ff}
+.opcja.poprawna{background:#d4f5d4;border-color:#2a9d2a}
+.opcja.bledna{background:#fadada;border-color:#c33}
+.nawigacja{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+button{padding:.55rem 1.1rem;font-size:1rem;border:0;border-radius:6px;background:#2f6fed;color:#fff;cursor:pointer}
+button:disabled{background:#c5cad3;cursor:not-allowed}
+.komunikat{font-weight:bold;font-size:1.1rem;margin-top:.6rem}
+.podpowiedz{color:#666;font-size:.85rem}
+.blad{color:#b00;font-weight:bold}
+.zaliczony{color:#2a9d2a}.niezaliczony{color:#c33}
