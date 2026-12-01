@@ -1,0 +1,253 @@
+{
+  "id": "ts-podstawy",
+  "tytul": "TypeScript – podstawy",
+  "opis": "Konfiguracja kompilatora, typy, interfejsy, klasy i moduły.",
+  "ustawienia": {
+    "losujPytania": true,
+    "losujOdpowiedzi": false,
+    "limitCzasuSek": 45,
+    "progZaliczenia": 60
+  },
+  "pytania": [
+    {
+      "id": 1,
+      "tresc": "Która opcja kompilatora włącza komplet ścisłych sprawdzeń?",
+      "odpowiedzi": [
+        "noImplicitAny",
+        "strict",
+        "strictNullChecks",
+        "alwaysStrict"
+      ],
+      "poprawna": 1,
+      "kategoria": "konfiguracja"
+    },
+    {
+      "id": 2,
+      "tresc": "Który typ reprezentuje wartość, która nigdy nie wystąpi?",
+      "odpowiedzi": [
+        "void",
+        "unknown",
+        "never",
+        "null"
+      ],
+      "poprawna": 2,
+      "kategoria": "typy"
+    },
+    {
+      "id": 3,
+      "tresc": "Czym różni się unknown od any?",
+      "odpowiedzi": [
+        "unknown wymaga zawężenia typu przed użyciem",
+        "any jest bezpieczniejszy",
+        "Nie ma różnicy",
+        "unknown wyłącza kompilator"
+      ],
+      "poprawna": 0,
+      "kategoria": "typy"
+    },
+    {
+      "id": 4,
+      "tresc": "Który zapis oznacza generyczną tablicę liczb?",
+      "odpowiedzi": [
+        "List<number>",
+        "number<>",
+        "Array<number>",
+        "Array(number)"
+      ],
+      "poprawna": 2,
+      "kategoria": "typy"
+    },
+    {
+      "id": 5,
+      "tresc": "Które słowo kluczowe deklaruje interfejs?",
+      "odpowiedzi": [
+        "contract",
+        "interface",
+        "struct",
+        "protocol"
+      ],
+      "poprawna": 1,
+      "kategoria": "interfejsy"
+    },
+    {
+      "id": 6,
+      "tresc": "Który modyfikator pozwala na dostęp w klasie i klasach pochodnych, ale nie spoza nich?",
+      "odpowiedzi": [
+        "private",
+        "public",
+        "readonly",
+        "protected"
+      ],
+      "poprawna": 3,
+      "kategoria": "klasy"
+    },
+    {
+      "id": 7,
+      "tresc": "Który operator zawęża typ prosty (np. string) w czasie wykonania?",
+      "odpowiedzi": [
+        "typeof",
+        "instanceof",
+        "keyof",
+        "as"
+      ],
+      "poprawna": 0,
+      "kategoria": "typy"
+    },
+    {
+      "id": 8,
+      "tresc": "Co zwraca operator keyof T?",
+      "odpowiedzi": [
+        "Wartości obiektu",
+        "Unię nazw kluczy typu T",
+        "Nowy klucz",
+        "Liczbę właściwości"
+      ],
+      "poprawna": 1,
+      "kategoria": "typy"
+    },
+    {
+      "id": 9,
+      "tresc": "Który typ pomocniczy czyni wszystkie pola opcjonalnymi?",
+      "odpowiedzi": [
+        "Required<T>",
+        "Readonly<T>",
+        "Partial<T>",
+        "Pick<T>"
+      ],
+      "poprawna": 2,
+      "kategoria": "typy"
+    },
+    {
+      "id": 10,
+      "tresc": "Co robi Readonly<T>?",
+      "odpowiedzi": [
+        "Usuwa właściwości",
+        "Blokuje modyfikację właściwości",
+        "Kopiuje obiekt",
+        "Czyni pola opcjonalnymi"
+      ],
+      "poprawna": 1,
+      "kategoria": "typy"
+    },
+    {
+      "id": 11,
+      "tresc": "Który zapis tworzy typ unii?",
+      "odpowiedzi": [
+        "string | number",
+        "string & number",
+        "string, number",
+        "string -> number"
+      ],
+      "poprawna": 0,
+      "kategoria": "typy"
+    },
+    {
+      "id": 12,
+      "tresc": "Jak nazywa się plik konfiguracyjny kompilatora TypeScript?",
+      "odpowiedzi": [
+        "ts.config",
+        "package.ts",
+        "tsconfig.json",
+        "tsconfig.xml"
+      ],
+      "poprawna": 2,
+      "kategoria": "konfiguracja"
+    },
+    {
+      "id": 13,
+      "tresc": "Jakie rozszerzenie mają pliki deklaracji typów?",
+      "odpowiedzi": [
+        ".dts",
+        ".d.ts",
+        ".ts.d",
+        ".decl"
+      ],
+      "poprawna": 1,
+      "kategoria": "konfiguracja"
+    },
+    {
+      "id": 14,
+      "tresc": "Co oznacza znak ? w zapisie nazwa?: string w interfejsie?",
+      "odpowiedzi": [
+        "Właściwość statyczna",
+        "Właściwość tylko do odczytu",
+        "Właściwość jest opcjonalna",
+        "Właściwość prywatna"
+      ],
+      "poprawna": 2,
+      "kategoria": "interfejsy"
+    },
+    {
+      "id": 15,
+      "tresc": "Co robi operator ?. (optional chaining)?",
+      "odpowiedzi": [
+        "Przerywa dostęp i zwraca undefined, gdy wartość to null/undefined",
+        "Rzuca wyjątek",
+        "Rzutuje typ",
+        "Kopiuje obiekt"
+      ],
+      "poprawna": 0,
+      "kategoria": "składnia"
+    },
+    {
+      "id": 16,
+      "tresc": "Kiedy operator ?? zwraca prawy operand?",
+      "odpowiedzi": [
+        "Gdy lewy jest falsy",
+        "Gdy lewy jest null lub undefined",
+        "Zawsze",
+        "Gdy lewy jest pustym tekstem"
+      ],
+      "poprawna": 1,
+      "kategoria": "składnia"
+    },
+    {
+      "id": 17,
+      "tresc": "Czego nie można zrobić z klasą abstrakcyjną?",
+      "odpowiedzi": [
+        "Dziedziczyć po niej",
+        "Dodawać metod",
+        "Utworzyć jej instancji operatorem new",
+        "Implementować interfejsu"
+      ],
+      "poprawna": 2,
+      "kategoria": "klasy"
+    },
+    {
+      "id": 18,
+      "tresc": "Który zapis jest poprawnym typem funkcji przyjmującej liczbę i zwracającej tekst?",
+      "odpowiedzi": [
+        "(x: number) => string",
+        "function<number>: string",
+        "number -> string",
+        "(number): string =>"
+      ],
+      "poprawna": 0,
+      "kategoria": "typy"
+    },
+    {
+      "id": 19,
+      "tresc": "Jak wyeksportować jedną domyślną wartość z modułu?",
+      "odpowiedzi": [
+        "export all",
+        "export default",
+        "module.default",
+        "export main"
+      ],
+      "poprawna": 1,
+      "kategoria": "moduły"
+    },
+    {
+      "id": 20,
+      "tresc": "Co robi asercja as const na literale obiektu?",
+      "odpowiedzi": [
+        "Usuwa typy",
+        "Tworzy klasę",
+        "Zamienia na any",
+        "Zawęża do literałów i czyni pola readonly"
+      ],
+      "poprawna": 3,
+      "kategoria": "typy"
+    }
+  ]
+}
