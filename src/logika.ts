@@ -1,4 +1,6 @@
-
+/**
+ * OSOBA 2 – LOGIKA: losowanie, nawigacja, timer, limit czasu, rejestr wyników.
+ */
 import { Quiz, Pytanie, StanSesji, OdpowiedzSesji, WynikSesji } from "./dane";
 
 export function tasuj<T>(t: readonly T[]): T[] {
@@ -22,7 +24,11 @@ export interface OpcjeStartu {
 }
 
 export function domyslneOpcje(quiz: Quiz): OpcjeStartu {
-  return { losujPytania: quiz.ustawienia.losujPytania, losujOdpowiedzi: quiz.ustawienia.losujOdpowiedzi, kategorie: null };
+  return {
+    losujPytania: quiz.ustawienia.losujPytania,
+    losujOdpowiedzi: quiz.ustawienia.losujOdpowiedzi,
+    kategorie: null,
+  };
 }
 
 export class Sesja {
@@ -40,23 +46,46 @@ export class Sesja {
       const o = zakres(quiz.pytania[q].odpowiedzi.length);
       return opcje.losujOdpowiedzi ? tasuj(o) : o;
     });
-    const odp = kolejnosc.map((): OdpowiedzSesji => ({ wybrana: null, zatwierdzona: false, bezOdpowiedzi: false, czasMs: 0 }));
+    const odp = kolejnosc.map(
+      (): OdpowiedzSesji => ({
+        wybrana: null,
+        zatwierdzona: false,
+        bezOdpowiedzi: false,
+        czasMs: 0,
+      })
+    );
     return new Sesja(quiz, {
-      quizId: quiz.id, kolejnosc, kolejnoscOdp, biezace: 0, odp,
-      czasSesjiMs: 0, rozpoczeto: new Date().toISOString(), powtorka: opcje.powtorka,
+      quizId: quiz.id,
+      kolejnosc,
+      kolejnoscOdp,
+      biezace: 0,
+      odp,
+      czasSesjiMs: 0,
+      rozpoczeto: new Date().toISOString(),
+      powtorka: opcje.powtorka,
     });
   }
 
-  get liczbaPytan(): number { return this.stan.odp.length; }
-  get pytanie(): Pytanie { return this.quiz.pytania[this.stan.kolejnosc[this.stan.biezace]]; }
-  get odp(): OdpowiedzSesji { return this.stan.odp[this.stan.biezace]; }
+  get liczbaPytan(): number {
+    return this.stan.odp.length;
+  }
+  get pytanie(): Pytanie {
+    return this.quiz.pytania[this.stan.kolejnosc[this.stan.biezace]];
+  }
+  get odp(): OdpowiedzSesji {
+    return this.stan.odp[this.stan.biezace];
+  }
 
-  zamkniete(o: OdpowiedzSesji): boolean { return o.zatwierdzona || o.bezOdpowiedzi; }
-  get wszystkieZamkniete(): boolean { return this.stan.odp.every((o) => this.zamkniete(o)); }
+  zamkniete(o: OdpowiedzSesji): boolean {
+    return o.zatwierdzona || o.bezOdpowiedzi;
+  }
+  get wszystkieZamkniete(): boolean {
+    return this.stan.odp.every((o) => this.zamkniete(o));
+  }
 
   get limitMs(): number | null {
     const l = this.quiz.ustawienia.limitCzasuSek;
-    return l === undefined ? null : l * 1000;
+    return l === undefined || l === null ? null : l * 1000;
   }
 
   /** Odlicza czas tylko dla wyświetlanego, niezamkniętego pytania. Zwraca true, gdy limit właśnie upłynął. */
@@ -90,7 +119,9 @@ export class Sesja {
   }
 
   liczniki(): { poprawne: number; bledne: number; bez: number } {
-    let poprawne = 0, bledne = 0, bez = 0;
+    let poprawne = 0,
+      bledne = 0,
+      bez = 0;
     this.stan.odp.forEach((o, i) => {
       const p = this.quiz.pytania[this.stan.kolejnosc[i]];
       if (o.bezOdpowiedzi) bez++;
@@ -102,12 +133,14 @@ export class Sesja {
   wynik(): WynikSesji {
     const l = this.liczniki();
     const n = this.liczbaPytan;
-    const procent = Math.round((l.poprawne / n) * 1000) / 10;
+    const procent = n === 0 ? 0 : Math.round((l.poprawne / n) * 1000) / 10;
     return {
       data: new Date().toISOString(),
       procent,
       zaliczony: procent >= this.quiz.ustawienia.progZaliczenia,
-      poprawne: l.poprawne, bledne: l.bledne, bezOdpowiedzi: l.bez,
+      poprawne: l.poprawne,
+      bledne: l.bledne,
+      bezOdpowiedzi: l.bez,
       czasCalkowityMs: this.stan.czasSesjiMs,
       odpowiedzi: this.stan.odp.map((o, i) => {
         const p = this.quiz.pytania[this.stan.kolejnosc[i]];
