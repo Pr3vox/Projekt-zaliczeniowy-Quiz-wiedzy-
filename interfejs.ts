@@ -1,9 +1,7 @@
-/**
- * OSOBA 3 – INTERFEJS: renderery widoków i sterowanie aplikacją (punkt wejścia).
- */
+
 import daneQuizu from "./data/quiz.json";
 import { Quiz, Historia, WynikSesji, bledyQuizu, isQuiz, Magazyn } from "./dane";
-import { Sesja } from "./logika";
+import { Sesja, OpcjeStartu, domyslneOpcje } from "./logika";
 
 // ========== RENDERERY ==========
 
@@ -28,7 +26,16 @@ function przycisk(tekst: string, onClick: () => void): HTMLButtonElement {
 }
 
 // ---------- Ekran startowy ----------
-export interface AkcjeStartu { start(): void; kontynuuj(): void; }
+export interface AkcjeStartu { start(o: OpcjeStartu): void; kontynuuj(): void; }
+
+function pole(tekst: string, zaznaczone: boolean): { label: HTMLLabelElement; input: HTMLInputElement } {
+  const label = el("label", undefined, "pole");
+  const input = el("input");
+  input.type = "checkbox";
+  input.checked = zaznaczone;
+  label.append(input, el("span", " " + tekst));
+  return { label, input };
+}
 
 export function renderStart(root: HTMLElement, quiz: Quiz, h: Historia, jestZapis: boolean, a: AkcjeStartu): void {
   root.replaceChildren();
@@ -43,9 +50,34 @@ export function renderStart(root: HTMLElement, quiz: Quiz, h: Historia, jestZapi
     el("li", `Liczba podejść: ${h.liczbaPodejsc}`)
   );
   root.append(ul);
+
+  // Losowanie (z opcją wyłączenia) i filtry kategorii
+  const losP = pole("Losuj kolejność pytań", u.losujPytania);
+  const losO = pole("Losuj kolejność odpowiedzi", u.losujOdpowiedzi);
+  root.append(losP.label, losO.label);
+  const kategorie = Array.from(new Set(quiz.pytania.map((p) => p.kategoria).filter((k): k is string => k !== undefined)));
+  const polaKat = kategorie.map((k) => ({ nazwa: k, ...pole(k, true) }));
+  if (polaKat.length > 0) {
+    root.append(el("h3", "Kategorie"));
+    polaKat.forEach((k) => root.append(k.label));
+  }
+  const komunikat = el("p", undefined, "blad");
+  root.append(komunikat);
+
   const bar = el("div", undefined, "nawigacja");
   if (jestZapis) bar.append(przycisk("Kontynuuj", a.kontynuuj));
-  bar.append(przycisk("Rozpocznij quiz", a.start));
+  bar.append(przycisk("Rozpocznij quiz", () => {
+    const wybrane = polaKat.filter((k) => k.input.checked).map((k) => k.nazwa);
+    if (polaKat.length > 0 && wybrane.length === 0) {
+      komunikat.textContent = "Wybierz co najmniej jedną kategorię.";
+      return;
+    }
+    a.start({
+      losujPytania: losP.input.checked,
+      losujOdpowiedzi: losO.input.checked,
+      kategorie: wybrane.length === polaKat.length ? null : wybrane,
+    });
+  }));
   root.append(bar);
 }
 
@@ -124,7 +156,9 @@ export function renderPytanie(root: HTMLElement, s: Sesja, a: AkcjePytania): () 
 }
 
 // ---------- Podsumowanie ----------
-export function renderPodsumowanie(root: HTMLElement, quiz: Quiz, w: WynikSesji, powrot: () => void): void {
+export interface AkcjePodsumowania { powrot(): void; powtorz(): void; eksport(): void; }
+
+export function renderPodsumowanie(root: HTMLElement, quiz: Quiz, w: WynikSesji, a: AkcjePodsumowania): void {
   root.replaceChildren();
   root.append(el("h2", `Wynik: ${w.procent}%`));
   root.append(el("p", w.zaliczony ? "Zaliczony" : "Niezaliczony", w.zaliczony ? "komunikat zaliczony" : "komunikat niezaliczony"));
@@ -139,6 +173,27 @@ export function renderPodsumowanie(root: HTMLElement, quiz: Quiz, w: WynikSesji,
     el("li", `Średni czas na pytanie: ${formatCzas(sumaCzasow / n)}`)
   );
   root.append(ul);
+
+  // Prosty wykres słupkowy (czysty DOM)
+  const slupki: [string, number, string][] = [
+    ["Poprawne", w.poprawne, "#2a9d2a"],
+    ["Błędne", w.bledne, "#c33"],
+    ["Bez odpowiedzi", w.bezOdpowiedzi, "#888"],
+  ];
+  const wykres = el("div");
+  slupki.forEach(([nazwa, liczba, kolor]) => {
+    const wiersz = el("div", undefined, "slupek");
+    const tor = el("div", undefined, "tor");
+    const pasek = el("div");
+    pasek.style.width = `${(liczba / n) * 100}%`;
+    pasek.style.background = kolor;
+    pasek.style.height = "1.1rem";
+    pasek.style.borderRadius = "4px";
+    tor.append(pasek);
+    wiersz.append(el("span", nazwa, "etykieta"), tor, el("span", String(liczba)));
+    wykres.append(wiersz);
+  });
+  root.append(wykres);
 
   const zle = w.odpowiedzi.filter((x) => !x.poprawnie);
   root.append(el("h3", `Pytania błędne (${zle.length})`));
@@ -155,7 +210,11 @@ export function renderPodsumowanie(root: HTMLElement, quiz: Quiz, w: WynikSesji,
     ol.append(li);
   });
   root.append(ol);
-  root.append(przycisk("Powrót", powrot));
+
+  const bar = el("div", undefined, "nawigacja");
+  if (zle.length > 0) bar.append(przycisk("Powtórz błędne", a.powtorz));
+  bar.append(przycisk("Eksportuj wynik (JSON)", a.eksport), przycisk("Powrót", a.powrot));
+  root.append(bar);
 }
 
 export function renderBlad(root: HTMLElement, bledy: string[]): void {
@@ -174,6 +233,18 @@ function pobierz(id: string): HTMLElement {
   return e;
 }
 
+/** Eksport wyniku do pliku JSON (pobieranie przez przeglądarkę). */
+function eksportujWynik(quiz: Quiz, w: WynikSesji): void {
+  const dane = { quizId: quiz.id, tytul: quiz.tytul, ...w };
+  const blob = new Blob([JSON.stringify(dane, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `wynik-${w.data.slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 class Aplikacja {
   private sesja: Sesja | null = null;
   private odswiez: (() => void) | null = null;
@@ -189,7 +260,7 @@ class Aplikacja {
     this.zatrzymaj();
     const zapis = this.magazyn.wczytajSesje();
     renderStart(this.root, this.quiz, this.magazyn.wczytajHistorie(), zapis !== null, {
-      start: () => this.uruchom(Sesja.nowa(this.quiz)),
+      start: (o) => this.uruchom(Sesja.nowa(this.quiz, o)),
       kontynuuj: () => { if (zapis) this.uruchom(new Sesja(this.quiz, zapis)); },
     });
   }
@@ -240,15 +311,22 @@ class Aplikacja {
     this.zatrzymaj();
     const w = s.wynik();
     this.magazyn.zapiszWynik(w);
-    const h = this.magazyn.wczytajHistorie();
-    this.magazyn.zapiszHistorie({
-      ostatniaSesja: w.data,
-      najlepszyWynik: h.najlepszyWynik === null ? w.procent : Math.max(h.najlepszyWynik, w.procent),
-      liczbaPodejsc: h.liczbaPodejsc + 1,
-    });
+    if (!s.stan.powtorka) {
+      const h = this.magazyn.wczytajHistorie();
+      this.magazyn.zapiszHistorie({
+        ostatniaSesja: w.data,
+        najlepszyWynik: h.najlepszyWynik === null ? w.procent : Math.max(h.najlepszyWynik, w.procent),
+        liczbaPodejsc: h.liczbaPodejsc + 1,
+      });
+    }
     this.magazyn.usunSesje();
     this.sesja = null;
-    renderPodsumowanie(this.root, this.quiz, w, () => this.pokazStart());
+    const bledne = w.odpowiedzi.filter((x) => !x.poprawnie).map((x) => x.pytanieId);
+    renderPodsumowanie(this.root, this.quiz, w, {
+      powrot: () => this.pokazStart(),
+      powtorz: () => this.uruchom(Sesja.nowa(this.quiz, { ...domyslneOpcje(this.quiz), tylkoId: bledne, powtorka: true })),
+      eksport: () => eksportujWynik(this.quiz, w),
+    });
   }
 }
 
@@ -264,5 +342,5 @@ if (isQuiz(surowe)) {
   naglowek.append(h1, opis);
   new Aplikacja(surowe, root).pokazStart();
 } else {
-  renderBlad(root, bledyQuizu(surowe));
+  renderBlad(root, bledy(surowe));
 }

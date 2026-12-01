@@ -1,6 +1,4 @@
-/**
- * OSOBA 2 – LOGIKA: losowanie, nawigacja, timer, limit czasu, rejestr wyników.
- */
+
 import { Quiz, Pytanie, StanSesji, OdpowiedzSesji, WynikSesji } from "./dane";
 
 export function tasuj<T>(t: readonly T[]): T[] {
@@ -14,21 +12,38 @@ export function tasuj<T>(t: readonly T[]): T[] {
 
 const zakres = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 
+/** Opcje startu quizu (ekran startowy / powtórka błędnych). */
+export interface OpcjeStartu {
+  losujPytania: boolean;
+  losujOdpowiedzi: boolean;
+  kategorie: string[] | null; // null = wszystkie kategorie
+  tylkoId?: number[];         // tylko wybrane pytania (powtórka błędnych)
+  powtorka?: boolean;
+}
+
+export function domyslneOpcje(quiz: Quiz): OpcjeStartu {
+  return { losujPytania: quiz.ustawienia.losujPytania, losujOdpowiedzi: quiz.ustawienia.losujOdpowiedzi, kategorie: null };
+}
+
 export class Sesja {
   constructor(readonly quiz: Quiz, readonly stan: StanSesji) {}
 
-  static nowa(quiz: Quiz): Sesja {
-    const u = quiz.ustawienia;
-    const idx = zakres(quiz.pytania.length);
-    const kolejnosc = u.losujPytania ? tasuj(idx) : idx;
+  static nowa(quiz: Quiz, opcje: OpcjeStartu): Sesja {
+    const idx = zakres(quiz.pytania.length).filter((i) => {
+      const p = quiz.pytania[i];
+      if (opcje.tylkoId) return opcje.tylkoId.includes(p.id);
+      if (opcje.kategorie === null) return true;
+      return p.kategoria !== undefined && opcje.kategorie.includes(p.kategoria);
+    });
+    const kolejnosc = opcje.losujPytania ? tasuj(idx) : idx;
     const kolejnoscOdp = kolejnosc.map((q) => {
       const o = zakres(quiz.pytania[q].odpowiedzi.length);
-      return u.losujOdpowiedzi ? tasuj(o) : o;
+      return opcje.losujOdpowiedzi ? tasuj(o) : o;
     });
     const odp = kolejnosc.map((): OdpowiedzSesji => ({ wybrana: null, zatwierdzona: false, bezOdpowiedzi: false, czasMs: 0 }));
     return new Sesja(quiz, {
       quizId: quiz.id, kolejnosc, kolejnoscOdp, biezace: 0, odp,
-      czasSesjiMs: 0, rozpoczeto: new Date().toISOString(),
+      czasSesjiMs: 0, rozpoczeto: new Date().toISOString(), powtorka: opcje.powtorka,
     });
   }
 

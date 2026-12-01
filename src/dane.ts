@@ -1,8 +1,3 @@
-/**
- * OSOBA 1 – DANE: modele, walidacja JSON (strażniki typów), obsługa localStorage.
- */
-
-// ========== MODELE ==========
 
 export interface Pytanie {
   id: number;
@@ -27,7 +22,6 @@ export interface Quiz {
   pytania: Pytanie[];
 }
 
-/** Stan jednego pytania w sesji. `wybrana` to oryginalny indeks odpowiedzi. */
 export interface OdpowiedzSesji {
   wybrana: number | null;
   zatwierdzona: boolean;
@@ -43,6 +37,7 @@ export interface StanSesji {
   odp: OdpowiedzSesji[];
   czasSesjiMs: number;
   rozpoczeto: string;
+  powtorka?: boolean; // sesja „Powtórz błędne” 
 }
 
 export interface WynikPytania {
@@ -129,12 +124,13 @@ export function isQuiz(x: unknown): x is Quiz {
 export function isStanSesji(x: unknown, quiz: Quiz): x is StanSesji {
   if (!isObj(x) || x.quizId !== quiz.id) return false;
   const n = quiz.pytania.length;
-  if (!Array.isArray(x.kolejnosc) || x.kolejnosc.length !== n) return false;
+  if (!Array.isArray(x.kolejnosc) || x.kolejnosc.length < 1 || x.kolejnosc.length > n) return false;
   const kol: unknown[] = x.kolejnosc;
+  const k = kol.length;
   if (!kol.every((i) => typeof i === "number" && Number.isInteger(i) && i >= 0 && i < n)) return false;
-  if (!Array.isArray(x.kolejnoscOdp) || x.kolejnoscOdp.length !== n) return false;
-  if (!Array.isArray(x.odp) || x.odp.length !== n) return false;
-  if (typeof x.biezace !== "number" || x.biezace < 0 || x.biezace >= n) return false;
+  if (!Array.isArray(x.kolejnoscOdp) || x.kolejnoscOdp.length !== k) return false;
+  if (!Array.isArray(x.odp) || x.odp.length !== k) return false;
+  if (typeof x.biezace !== "number" || x.biezace < 0 || x.biezace >= k) return false;
   if (typeof x.czasSesjiMs !== "number" || typeof x.rozpoczeto !== "string") return false;
   const odp: unknown[] = x.odp;
   return odp.every(
